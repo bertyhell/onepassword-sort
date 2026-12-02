@@ -162,7 +162,7 @@ test('rejects invalid usage with exit code 2', async () => {
 test('--help and --version exit 0 without calling op', async () => {
   const help = await runCli(['--help'], { item: plainItem() });
   assert.equal(help.code, 0);
-  assert.match(help.out, /Usage: op-sort \[options\] <item>/);
+  assert.match(help.out, /Usage: onepassword-sort \[options\] <item>/);
   assert.match(help.out, /--account <account>/);
   assert.match(help.out, /--sections <mode>/);
   const version = await runCli(['--version'], { item: plainItem() });

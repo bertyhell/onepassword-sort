@@ -1,9 +1,10 @@
 {
-  "name": "op-sort",
+  "name": "onepassword-sort",
   "version": "1.0.0",
   "description": "Sort the fields inside a 1Password item alphabetically, using the 1Password CLI.",
   "keywords": [
     "1password",
+    "onepassword",
     "op",
     "sort",
     "cli"
@@ -19,6 +20,7 @@
   },
   "type": "module",
   "bin": {
+    "onepassword-sort": "dist/bin/op-sort.js",
     "op-sort": "dist/bin/op-sort.js"
   },
   "files": [

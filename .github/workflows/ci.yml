@@ -31,21 +31,23 @@ jobs:
 
       - run: npm test
 
-      # Pack the package (prepack builds dist/) and run the packed CLI, the way `npx op-sort` would.
+      # Pack the package (prepack builds dist/) and run the packed CLI, the way `npx onepassword-sort` would.
       - name: Smoke test packed CLI
         shell: bash
         run: |
           npm pack
-          TARBALL="$PWD/$(ls op-sort-*.tgz)"
+          TARBALL="$PWD/$(ls onepassword-sort-*.tgz)"
           mkdir -p "$RUNNER_TEMP/smoke"
           cd "$RUNNER_TEMP/smoke"
           npm init -y > /dev/null
           npm install "$TARBALL"
+          npx --no-install onepassword-sort --version
+          npx --no-install onepassword-sort --help
+          # The short alias is installed too.
           npx --no-install op-sort --version
-          npx --no-install op-sort --help
           # Without the 1Password CLI on PATH we expect a clear error, not a crash.
           set +e
-          OUTPUT=$(OP_SORT_OP_BIN=op-does-not-exist npx --no-install op-sort "some item" 2>&1)
+          OUTPUT=$(OP_SORT_OP_BIN=op-does-not-exist npx --no-install onepassword-sort "some item" 2>&1)
           CODE=$?
           set -e
           echo "$OUTPUT"

@@ -1,4 +1,4 @@
-// Bump the version and publish op-sort to npm.
+// Bump the version and publish the package to npm.
 //
 //   npm run release              # patch: 1.0.0 -> 1.0.1
 //   npm run release -- minor     # 1.0.0 -> 1.1.0
@@ -59,8 +59,9 @@ function quiet(command: string, commandArgs: string[]): { ok: boolean; out: stri
   return { ok: result.status === 0, out: (result.stdout ?? '').trim() };
 }
 
-const readVersion = (): string =>
-  (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
+const readPackage = () =>
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string; version: string };
+const readVersion = (): string => readPackage().version;
 
 if (dryRun) {
   run('npm', ['test']);
@@ -113,4 +114,5 @@ if (inGit) {
   console.log(`\n${noBump ? 'Tagged' : 'Committed and tagged'}. Push with: git push --follow-tags`);
 }
 
-console.log(`\nPublished op-sort@${version}. Try it: npx op-sort@${version} --help`);
+const { name } = readPackage();
+console.log(`\nPublished ${name}@${version}. Try it: npx ${name}@${version} --help`);

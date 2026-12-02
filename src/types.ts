@@ -1,5 +1,5 @@
 // Shapes of the JSON returned by `op item get --format json` and
-// `op item template get`. Only the parts op-sort uses are typed; everything
+// `op item template get`. Only the parts onepassword-sort uses are typed; everything
 // else is passed through untouched when the item is written back.
 
 export interface SectionRef {

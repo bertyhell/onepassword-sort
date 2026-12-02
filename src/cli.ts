@@ -18,6 +18,9 @@ import type { OpRunner, Section } from './types.js';
 
 export const EXIT = { OK: 0, ERROR: 1, USAGE: 2 } as const;
 
+/** npm package and command name. `op-sort` is installed as a short alias. */
+export const CLI_NAME = 'onepassword-sort';
+
 interface Writer {
   write(text: string): unknown;
 }
@@ -77,7 +80,7 @@ export const askSectionMode: AskSectionMode = async (sections, { input, output }
 
 function createProgram(stdout: Writer, stderr: Writer): Command {
   return new Command()
-    .name('op-sort')
+    .name(CLI_NAME)
     .description('Sort the fields inside a 1Password item alphabetically, in place.')
     .version(readVersion(), '-v, --version', 'show the version')
     .helpOption('-h, --help', 'show this help')
@@ -97,12 +100,13 @@ function createProgram(stdout: Writer, stderr: Writer): Command {
         '\n\nWithout --sections you are asked in an interactive terminal; in scripts it is required\n' +
         'for items that have sections.\n\n' +
         'Examples:\n' +
-        '  op-sort "my item"\n' +
-        '  op-sort "my item" --account my.1password.com --vault Shared\n' +
-        '  op-sort "my item" --sections sort --dry-run\n\n' +
+        `  npx ${CLI_NAME} "my item"\n` +
+        `  npx ${CLI_NAME} "my item" --account my.1password.com --vault Shared\n` +
+        `  npx ${CLI_NAME} "my item" --sections sort --dry-run\n\n` +
+        `When installed globally (npm i -g ${CLI_NAME}), it is also available as op-sort.\n\n` +
         'Requires the 1Password CLI (op) v2: https://developer.1password.com/docs/cli/get-started/',
     )
-    .showHelpAfterError('(run op-sort --help for usage)')
+    .showHelpAfterError(`(run ${CLI_NAME} --help for usage)`)
     .configureOutput({ writeOut: (s) => void stdout.write(s), writeErr: (s) => void stderr.write(s) })
     .exitOverride();
 }
@@ -130,7 +134,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: CliDeps
     log(`Item: ${item.title}${item.vault?.name ? ` (vault "${item.vault.name}")` : ''}`);
 
     if (hasPasskey(item)) {
-      warn('op-sort: this item contains a passkey. Editing it with the 1Password CLI would overwrite the passkey, so it was left unchanged.');
+      warn(`${CLI_NAME}: this item contains a passkey. Editing it with the 1Password CLI would overwrite the passkey, so it was left unchanged.`);
       return EXIT.ERROR;
     }
 
@@ -145,7 +149,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: CliDeps
         mode = await ask(namedSections, { input: stdin, output: stderr });
       } else {
         warn(
-          `op-sort: this item has named sections (${quoteList(namedSections)}).\n` +
+          `${CLI_NAME}: this item has named sections (${quoteList(namedSections)}).\n` +
             `Run in an interactive terminal to choose, or pass --sections ${SECTION_MODES.join('|')}.`,
         );
         return EXIT.USAGE;
@@ -175,7 +179,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: CliDeps
     const saved = await getItem(item.id, { account, vault: item.vault?.id }, run);
     if (!isSameOrder(saved, sorted)) {
       warn(
-        `op-sort: 1Password accepted the edit${result?.version ? ` (version ${result.version})` : ''}, ` +
+        `${CLI_NAME}: 1Password accepted the edit${result?.version ? ` (version ${result.version})` : ''}, ` +
           'but the stored field order does not match the sorted order. Please report this, with your op version (op --version).',
       );
       return EXIT.ERROR;
@@ -194,7 +198,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: CliDeps
       return err.exitCode === 0 ? EXIT.OK : EXIT.USAGE;
     }
     if (err instanceof OpError) {
-      warn(`op-sort: ${err.message}`);
+      warn(`${CLI_NAME}: ${err.message}`);
       if (/more than one item matches/i.test(err.message)) {
         warn('Tip: use --vault to pick the vault, or pass the item ID instead of its name.');
       }

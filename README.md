@@ -1,10 +1,13 @@
-# op-sort
+# onepassword-sort
 
 Sort the fields inside a 1Password item alphabetically, in place.
 
 ```bash
-npx op-sort "my item name"
+npx onepassword-sort "my item name"
 ```
+
+Installed globally (`npm i -g onepassword-sort`), it is also available under
+the short name `op-sort`.
 
 Works on Windows, macOS and Linux. Needs Node.js and the
 [1Password CLI](https://developer.1password.com/docs/cli/get-started/).
@@ -17,7 +20,7 @@ Works on Windows, macOS and Linux. Needs Node.js and the
 ## Usage
 
 ```
-Usage: op-sort [options] <item>
+Usage: onepassword-sort [options] <item>
 
 Arguments:
   item                 the item's name, ID or sharing link
@@ -36,16 +39,16 @@ Examples:
 
 ```bash
 # Pick the account when you are signed in to more than one
-npx op-sort "AWS root" --account my.1password.com
+npx onepassword-sort "AWS root" --account my.1password.com
 
 # Two items with the same name in different vaults? Pick the vault (or pass the item ID)
-npx op-sort "AWS root" --vault Shared
+npx onepassword-sort "AWS root" --vault Shared
 
 # Preview first
-npx op-sort "AWS root" --dry-run
+npx onepassword-sort "AWS root" --dry-run
 
 # Scripts / CI: decide up front what happens with sections
-npx op-sort "AWS root" --sections sort
+npx onepassword-sort "AWS root" --sections sort
 ```
 
 ## What gets sorted
@@ -64,7 +67,7 @@ npx op-sort "AWS root" --sections sort
 
 ### Items with sections
 
-If the item has sections you created, op-sort warns you and asks what to do:
+If the item has sections you created, onepassword-sort warns you and asks what to do:
 
 1. **Remove sections and sort.** All fields go into one list, sorted.
    `op://vault/item/<section>/<field>` references then need the section part removed.
@@ -76,7 +79,7 @@ terminal (scripts, CI), `--sections` is required for items that have sections.
 
 ## How it works and what to know
 
-op-sort reads the item with `op item get --format json`, reorders the fields,
+onepassword-sort reads the item with `op item get --format json`, reorders the fields,
 and writes it back with `op item edit --template <file>`. It then reads the item
 again to confirm 1Password stored the new order.
 
@@ -87,7 +90,7 @@ again to confirm 1Password stored the new order.
   as `op` finishes, also on Ctrl+C. This is the same flow
   `op item edit --help` describes.
 - **Passkeys.** 1Password warns that template edits overwrite passkeys.
-  op-sort refuses to edit items where it detects a passkey. Detection is best
+  onepassword-sort refuses to edit items where it detects a passkey. Detection is best
   effort, so don't run it on items that hold a passkey.
 - **Section order.** `op` always lists sections alphabetically, whatever order
   they are stored in, so the CLI can't confirm the stored section order.
@@ -114,12 +117,13 @@ node dist/bin/op-sort.js "my item" --dry-run
 ### Try the package before publishing
 
 ```bash
-npm pack                                      # builds and creates op-sort-<version>.tgz
-npx ./op-sort-1.0.0.tgz "my item" --dry-run   # run it exactly like `npx op-sort` would
+npm pack                                               # builds onepassword-sort-<version>.tgz
+npx ./onepassword-sort-1.0.0.tgz "my item" --dry-run   # runs it like `npx onepassword-sort` would
 ```
 
-Or `npm link` to get a global `op-sort` command that points at this folder
-(re-run `npm run build` after changes; `npm unlink -g op-sort` to undo).
+Or `npm link` to get global `onepassword-sort` and `op-sort` commands that point
+at this folder (re-run `npm run build` after changes; `npm unlink -g onepassword-sort`
+to undo).
 
 ### Publishing to npm
 
