@@ -126,6 +126,7 @@ Or `npm link` to get a global `op-sort` command that points at this folder
 ```bash
 npm login                      # once
 npm run release -- --dry-run   # test + show what would be published; bumps nothing
+npm run release -- --no-bump   # publish the current version as is (use this for the first 1.0.0)
 npm run release                # patch: 1.0.0 -> 1.0.1
 npm run release -- minor       # 1.0.0 -> 1.1.0
 npm run release -- major       # 1.0.0 -> 2.0.0
@@ -138,9 +139,11 @@ TypeScript directly):
 2. runs the tests
 3. bumps the version in `package.json` and `package-lock.json` with
    [bump-package-versions](https://www.npmjs.com/package/bump-package-versions)
+   (skipped with `--no-bump`)
 4. builds and publishes with `npm publish --access public`
-5. in a git repo: commits the version bump and tags it `v<version>` (push with
-   `git push --follow-tags`)
+5. in a git repo: commits the version bump and tags it `v<version>` (with
+   `--no-bump` there is nothing to commit, so it only tags). Push with
+   `git push --follow-tags`.
 
 ### CI
 
