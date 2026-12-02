@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # Pack the package (prepack builds dist/) and run the packed CLI, the way `npx op-sort` would.
+      - name: Smoke test packed CLI
+        shell: bash
+        run: |
+          npm pack
+          TARBALL="$PWD/$(ls op-sort-*.tgz)"
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke"
+          npm init -y > /dev/null
+          npm install "$TARBALL"
+          npx --no-install op-sort --version
+          npx --no-install op-sort --help
+          # Without the 1Password CLI on PATH we expect a clear error, not a crash.
+          set +e
+          OUTPUT=$(OP_SORT_OP_BIN=op-does-not-exist npx --no-install op-sort "some item" 2>&1)
+          CODE=$?
+          set -e
+          echo "$OUTPUT"
+          test "$CODE" -eq 1
+          echo "$OUTPUT" | grep -q "Could not find the 1Password CLI"
